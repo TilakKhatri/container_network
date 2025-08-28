@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  thor:
+    build:
+      context: ./thor
+    container_name: thor
+    networks:
+      - avengers_net
+    expose:
+      - "8000"
+    
+  ironman:
+    build:
+      context: ./ironman
+    container_name: ironman
+    networks:
+      - avengers_net
+    expose:
+      - "3000"
+    depends_on:
+      - thor
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    depends_on:
+      - ironman
+      - thor
+    networks:
+      - avengers_net
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+networks:
+  avengers_net:
+    driver: bridge
